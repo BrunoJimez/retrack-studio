@@ -1,8 +1,8 @@
-﻿"""Custom Qt widgets: waveforms, timelines, piano rolls, meters, the highway.
+"""Custom Qt widgets: waveforms, timelines, piano rolls, meters, the highway.
 
 All drawing is plain ``QPainter``. That is a deliberate choice over pulling in
 a charting library: these views need to redraw at 60 fps while audio is
-running, and they need pixel control over things no generic chart offers â€” a
+running, and they need pixel control over things no generic chart offers — a
 beat grid, a playhead, cue flags, note velocities.
 
 The expensive part of a waveform is reducing millions of samples to a few
@@ -301,7 +301,7 @@ class WaveformView(QWidget):
 class ArrangementView(QWidget):
     """The reconstructed project: one lane per track, clips laid out in bars.
 
-    This is the view that answers "how was this put together" at a glance â€”
+    This is the view that answers "how was this put together" at a glance —
     the reason the program exists.
     """
 
@@ -339,7 +339,7 @@ class ArrangementView(QWidget):
         self.pixels_per_bar = max(3.0, available / max(self.project.length_bars, 1))
 
     def resizeEvent(self, event) -> None:
-        # Refit only while the user has not zoomed manually â€” otherwise a
+        # Refit only while the user has not zoomed manually — otherwise a
         # window resize would throw away their chosen zoom level.
         if not self._user_zoomed:
             self._fit_to_width()
@@ -550,7 +550,7 @@ class HighwayView(QWidget):
         self.setMinimumHeight(320)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.setFocusPolicy(Qt.StrongFocus)
-        #: Lane flashes, keyed by lane index â†’ remaining frames.
+        #: Lane flashes, keyed by lane index → remaining frames.
         self._flash: dict[int, int] = {}
         self._last_judgement: str = ""
         self._judgement_frames = 0
@@ -582,7 +582,7 @@ class HighwayView(QWidget):
         highway = self.highway
         lanes = highway.lanes
         lane_width = width / max(lanes, 1)
-        # The strike line sits low, leaving most of the height for approach â€”
+        # The strike line sits low, leaving most of the height for approach —
         # the same layout every rhythm game converged on, because you need to
         # read ahead, not react.
         strike_y = height * 0.82
@@ -688,7 +688,7 @@ class HighwayView(QWidget):
         painter.setFont(font)
         painter.drawText(
             QRectF(0, 6, width, 16), Qt.AlignCenter,
-            f"bar {highway.current_bar()}   Â·   {highway.step.title}",
+            f"bar {highway.current_bar()}   ·   {highway.step.title}",
         )
 
         if self._judgement_frames > 0:

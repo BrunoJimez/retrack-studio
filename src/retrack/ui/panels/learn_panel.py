@@ -1,7 +1,7 @@
-﻿"""Learn tab: the Guitar-Hero-style practice view.
+"""Learn tab: the Guitar-Hero-style practice view.
 
 Left, the lesson plan with its gating. Right, the highway. Below, the current
-step's instructions â€” because the point is not just to hit the notes but to
+step's instructions — because the point is not just to hit the notes but to
 understand what they are.
 """
 
@@ -127,7 +127,7 @@ class LearnPanel(QWidget):
         root.addWidget(splitter, 1)
 
         hint = QLabel(
-            "Keys A S D F G hit lanes 1-5 â€” or click the lanes. "
+            "Keys A S D F G hit lanes 1-5 — or click the lanes. "
             "The highway shows what is coming; the line near the bottom is where you play."
         )
         hint.setObjectName("Muted")
@@ -165,7 +165,7 @@ class LearnPanel(QWidget):
         for lesson in self.plan.lessons:
             locked = lesson.prerequisite is not None and lesson.prerequisite not in mastered
             playable = bool(lesson.step.events)
-            marker = "âœ“" if lesson.mastered else ("ðŸ”’" if locked else ("â–¶" if playable else "ðŸ“–"))
+            marker = "✓" if lesson.mastered else ("🔒" if locked else ("▶" if playable else "📖"))
             item = QListWidgetItem(f"{marker}  {lesson.index}. {lesson.title}")
             item.setData(Qt.UserRole, lesson.index)
             if locked:
@@ -185,15 +185,15 @@ class LearnPanel(QWidget):
 
         html = [
             f"<h3 style='margin:0'>{step.title}</h3>",
-            f"<p style='color:#8b9099;margin:4px 0'>{step.category} Â· {step.difficulty} Â· "
-            f"~{step.estimated_minutes} min Â· bars {step.start_bar}â€“{step.end_bar}</p>",
+            f"<p style='color:#8b9099;margin:4px 0'>{step.category} · {step.difficulty} · "
+            f"~{step.estimated_minutes} min · bars {step.start_bar}–{step.end_bar}</p>",
             f"<p>{step.explanation}</p>",
         ]
         if step.instructions:
             html.append("<ul>" + "".join(f"<li>{i}</li>" for i in step.instructions) + "</ul>")
         if step.concepts:
             html.append(
-                f"<p style='color:#8b9099'>Concepts: {' Â· '.join(step.concepts)}</p>"
+                f"<p style='color:#8b9099'>Concepts: {' · '.join(step.concepts)}</p>"
             )
         self.instructions.setHtml("".join(html))
 

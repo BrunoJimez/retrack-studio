@@ -1,6 +1,6 @@
-﻿"""Reports, authorship, AI, plugins, hardware and settings tabs.
+"""Reports, authorship, AI, plugins, hardware and settings tabs.
 
-These share a shape â€” run something, show the result â€” so they live together
+These share a shape — run something, show the result — so they live together
 and share the worker plumbing.
 """
 
@@ -81,7 +81,7 @@ class ReportsPanel(QWidget):
 
         toolbar = QHBoxLayout()
         self.language = QComboBox()
-        self.language.addItem("PortuguÃªs (BR)", "pt_BR")
+        self.language.addItem("Português (BR)", "pt_BR")
         self.language.addItem("English", "en")
 
         self.include_authorship = QCheckBox("Include authorship check")
@@ -124,7 +124,7 @@ class ReportsPanel(QWidget):
         self.preview.setHtml(
             "<p style='color:#8b9099'>Analyse a track, then generate a report. "
             "The HTML report is a single self-contained file with every chart "
-            "embedded â€” you can email it or archive it and it will still render.</p>"
+            "embedded — you can email it or archive it and it will still render.</p>"
         )
         root.addWidget(self.preview, 1)
 
@@ -161,7 +161,7 @@ class ReportsPanel(QWidget):
 
         self.progress.setVisible(True)
         self.generate_button.setEnabled(False)
-        self.status.setText("generatingâ€¦")
+        self.status.setText("generating…")
 
         self._worker = _Worker(self._generate, out, tuple(formats))
         self._worker.done.connect(self._on_done)
@@ -210,7 +210,7 @@ class ReportsPanel(QWidget):
         self.progress.setVisible(False)
         self.generate_button.setEnabled(True)
         self.status.setText(
-            "Wrote: " + ", ".join(f"{k} â†’ {v.name}" for k, v in written.items())
+            "Wrote: " + ", ".join(f"{k} → {v.name}" for k, v in written.items())
         )
         html = written.get("html")
         if html and html.exists():
@@ -259,7 +259,7 @@ class AuthorshipPanel(QWidget):
         root.addWidget(disclaimer)
 
         toolbar = QHBoxLayout()
-        add_button = QPushButton("Add folder to libraryâ€¦")
+        add_button = QPushButton("Add folder to library…")
         add_button.clicked.connect(self.add_folder)
         refresh_button = QPushButton("Refresh")
         refresh_button.clicked.connect(self.refresh_library)
@@ -268,7 +268,7 @@ class AuthorshipPanel(QWidget):
         self.screen_button.clicked.connect(self.screen)
         self.screen_button.setEnabled(False)
 
-        self.library_label = QLabel("library: â€”")
+        self.library_label = QLabel("library: —")
         self.library_label.setObjectName("Muted")
 
         toolbar.addWidget(add_button)
@@ -325,8 +325,8 @@ class AuthorshipPanel(QWidget):
             self.library_table.setRowCount(len(tracks))
             for row, track in enumerate(tracks):
                 for column, value in enumerate((
-                    track.artist or "â€”", track.title or Path(track.path).stem,
-                    f"{track.bpm:.1f}" if track.bpm else "â€”", track.key_name or "â€”",
+                    track.artist or "—", track.title or Path(track.path).stem,
+                    f"{track.bpm:.1f}" if track.bpm else "—", track.key_name or "—",
                 )):
                     self.library_table.setItem(row, column, QTableWidgetItem(value))
             self.library_table.resizeColumnsToContents()
@@ -426,7 +426,7 @@ class AIPanel(QWidget):
         root.setContentsMargins(12, 12, 12, 12)
 
         note = QLabel(
-            "Every finding below is computed by a deterministic rule engine â€” no model "
+            "Every finding below is computed by a deterministic rule engine — no model "
             "invents numbers. A local open-weight LLM, if you have one, only rewrites "
             "those findings as prose. Nothing is sent anywhere."
         )
@@ -436,7 +436,7 @@ class AIPanel(QWidget):
 
         toolbar = QHBoxLayout()
         self.language = QComboBox()
-        self.language.addItem("PortuguÃªs (BR)", "pt_BR")
+        self.language.addItem("Português (BR)", "pt_BR")
         self.language.addItem("English", "en")
         self.use_llm = QCheckBox("Use the local LLM")
         self.analyze_button = QPushButton("Analyse")
@@ -555,7 +555,7 @@ class AIPanel(QWidget):
                     f"{insight.observation}"
                     + (f"<br><i style='color:{self.palette_.muted}'>{insight.why}</i>"
                        if insight.why else "")
-                    + (f"<br>â†’ {insight.action.replace(chr(10), '<br>â†’ ')}"
+                    + (f"<br>→ {insight.action.replace(chr(10), '<br>→ ')}"
                        if insight.action else "")
                     + "</div>"
                 )
@@ -584,10 +584,10 @@ class PluginsPanel(QWidget):
         self.scan_button = QPushButton("Scan for plugins")
         self.scan_button.setObjectName("Primary")
         self.scan_button.clicked.connect(self.scan)
-        add_path_button = QPushButton("Add folderâ€¦")
+        add_path_button = QPushButton("Add folder…")
         add_path_button.clicked.connect(self.add_path)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("filter by nameâ€¦")
+        self.search.setPlaceholderText("filter by name…")
         self.search.textChanged.connect(self.refresh)
         self.status = QLabel("")
         self.status.setObjectName("Muted")
@@ -668,7 +668,7 @@ class PluginsPanel(QWidget):
         self.progress.setVisible(False)
         self.scan_button.setEnabled(True)
         self.status.setText(
-            f"{statistics['total']} found Â· {statistics['instruments']} instruments Â· "
+            f"{statistics['total']} found · {statistics['instruments']} instruments · "
             f"{statistics['effects']} effects"
         )
         self.refresh()
@@ -699,7 +699,7 @@ class PluginsPanel(QWidget):
 
             if not deps.has("pedalboard"):
                 self.status.setText(
-                    'plugin hosting needs pedalboard â€” pip install -e ".[plugins]" '
+                    'plugin hosting needs pedalboard — pip install -e ".[plugins]" '
                     "(GPL-3.0, see NOTICE.md)"
                 )
 
@@ -711,7 +711,7 @@ class PluginsPanel(QWidget):
         self.native_list.clear()
         for plugin in loader.plugins:
             self.native_list.addItem(
-                f"{plugin.name} {plugin.version} â€” {plugin.category} â€” {plugin.description}"
+                f"{plugin.name} {plugin.version} — {plugin.category} — {plugin.description}"
             )
         for path, error in loader.errors:
             self.native_list.addItem(f"[failed] {path}: {error}")
@@ -807,7 +807,7 @@ class SystemPanel(QWidget):
         lines = list(hardware.summary_lines())
         if hardware.notes:
             lines += ["", "Notes:"]
-            lines += [f"  â€¢ {n}" for n in hardware.notes]
+            lines += [f"  • {n}" for n in hardware.notes]
         self.hardware_text.setPlainText("\n".join(lines))
 
         report = probe_capabilities()
