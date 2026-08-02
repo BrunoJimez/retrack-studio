@@ -7,7 +7,7 @@ Obrigado pelo interesse. Este documento cobre o essencial.
 ## Preparando o ambiente
 
 ```bash
-git clone https://github.com/USUARIO/RETRACK-Studio.git && cd RETRACK-Studio
+git clone https://github.com/BrunoJimez/retrack-studio.git && cd retrack-studio
 ```
 
 ```bash

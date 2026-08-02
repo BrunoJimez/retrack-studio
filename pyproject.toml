@@ -106,9 +106,9 @@ full = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/USUARIO/RETRACK-Studio"
-Documentation = "https://github.com/USUARIO/RETRACK-Studio/tree/main/docs"
-Issues = "https://github.com/USUARIO/RETRACK-Studio/issues"
+Homepage = "https://github.com/BrunoJimez/retrack-studio"
+Documentation = "https://github.com/BrunoJimez/retrack-studio/tree/main/docs"
+Issues = "https://github.com/BrunoJimez/retrack-studio/issues"
 
 [project.scripts]
 retrack = "retrack.cli:main"

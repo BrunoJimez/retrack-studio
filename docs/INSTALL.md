@@ -29,11 +29,11 @@ new Python releases by a few months.*
 ### Windows
 
 ```powershell
-git clone https://github.com/USUARIO/RETRACK-Studio.git
+git clone https://github.com/BrunoJimez/retrack-studio.git
 ```
 
 ```powershell
-cd RETRACK-Studio
+cd retrack-studio
 ```
 
 ```powershell
@@ -61,7 +61,7 @@ pip install -e ".[gui,live,reports]"
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/USUARIO/RETRACK-Studio.git && cd RETRACK-Studio
+git clone https://github.com/BrunoJimez/retrack-studio.git && cd retrack-studio
 ```
 
 ```bash

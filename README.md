@@ -68,11 +68,11 @@ Veja [NOTICE.md](NOTICE.md) para a matriz completa de licenças.
 ## Instalação rápida
 
 ```bash
-git clone https://github.com/USUARIO/RETRACK-Studio.git
+git clone https://github.com/BrunoJimez/retrack-studio.git
 ```
 
 ```bash
-cd RETRACK-Studio && python -m venv .venv && .venv\Scripts\activate
+cd retrack-studio && python -m venv .venv && .venv\Scripts\activate
 ```
 
 ```bash
