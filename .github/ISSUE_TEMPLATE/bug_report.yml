@@ -1,0 +1,64 @@
+name: Bug
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por relatar. Quanto mais específico, mais rápido isso é corrigido.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+      description: E o que você esperava que acontecesse.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Como reproduzir
+      description: |
+        Se possível, reproduza com a faixa demo — assim qualquer pessoa consegue
+        confirmar sem o seu áudio.
+      placeholder: |
+        retrack demo --preset techhouse
+        retrack analyze examples/generated/retrack_demo_techhouse.wav
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Saída de `retrack doctor`
+      description: Cole a saída completa. Isso responde metade das perguntas de diagnóstico.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log ou traceback
+      description: O log fica na pasta que o `retrack doctor` reporta.
+      render: text
+
+  - type: input
+    id: audio
+    attributes:
+      label: Sobre o áudio (se o problema depende dele)
+      description: |
+        Gênero, BPM aproximado, formato, se é lossy. **Não envie o arquivo** —
+        pode ser material protegido.
+      placeholder: "tech house, ~126 BPM, MP3 320 kbps"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: Rodei `retrack doctor` e li os avisos
+          required: true
+        - label: Verifiquei se já existe uma issue sobre isso
+          required: true

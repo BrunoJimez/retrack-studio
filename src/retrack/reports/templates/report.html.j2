@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="RETRACK Studio {{ version }}">
+<title>{{ t.report_title }} — {{ a.display_name }}</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1c1f26; --panel2:#22262e; --line:#2a2e37;
+    --fg:#e8e6e3; --muted:#8b9099;
+    --accent:#5a9de0; --warn:#c8a45a; --bad:#e06c5a; --good:#6ad0c0; --violet:#9d7ae0;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6f7f9; --panel:#ffffff; --panel2:#eef1f5; --line:#d8dde4;
+           --fg:#1a1d22; --muted:#5c636d; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1160px;margin:0 auto;padding:28px 20px 80px}
+  h1{font-size:29px;margin:0 0 4px;letter-spacing:-.02em}
+  h2{font-size:19px;margin:38px 0 14px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  h3{font-size:15px;margin:20px 0 8px;color:var(--muted);
+     text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+  a{color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+  .hero{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+        padding:11px 15px;min-width:112px}
+  .stat .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .stat .v{font-size:21px;font-weight:650;margin-top:3px;letter-spacing:-.01em}
+  .stat .n{font-size:11px;color:var(--muted);margin-top:2px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;
+        padding:17px 19px;margin:14px 0}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  figure{margin:14px 0}
+  figure img{width:100%;height:auto;border-radius:9px;border:1px solid var(--line);display:block}
+  figcaption{color:var(--muted);font-size:12px;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;
+     text-transform:uppercase;letter-spacing:.05em}
+  tbody tr:last-child td{border-bottom:none}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  code,pre,.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+  pre{background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+      padding:13px 15px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:10px 0}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;
+        font-weight:600;border:1px solid var(--line);background:var(--panel2)}
+  .pill.ok{color:var(--good);border-color:var(--good)}
+  .pill.warn{color:var(--warn);border-color:var(--warn)}
+  .pill.bad{color:var(--bad);border-color:var(--bad)}
+  .pill.info{color:var(--accent);border-color:var(--accent)}
+  .conf{display:inline-block;height:5px;border-radius:3px;background:var(--accent);
+        vertical-align:middle}
+  .conftrack{display:inline-block;width:64px;height:5px;border-radius:3px;
+             background:var(--line);vertical-align:middle;overflow:hidden}
+  .insight{border-left:3px solid var(--accent);padding:9px 0 9px 14px;margin:13px 0}
+  .insight.warning{border-color:var(--warn)} .insight.problem{border-color:var(--bad)}
+  .insight.tip{border-color:var(--good)}
+  .insight .ti{font-weight:650;margin-bottom:3px}
+  .insight .why{color:var(--muted);font-size:13.5px;margin-top:5px}
+  .insight .act{margin-top:7px;font-size:13.5px;padding-left:12px;border-left:2px solid var(--line)}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  .disclaimer{background:var(--panel2);border:1px solid var(--warn);border-radius:9px;
+              padding:14px 17px;margin:18px 0;font-size:13.5px}
+  .lyrics{white-space:pre-wrap;line-height:1.85}
+  .lyric-line{display:flex;gap:12px;padding:2px 0}
+  .lyric-line .ts{color:var(--muted);font-size:11.5px;min-width:52px;
+                  font-family:ui-monospace,monospace;padding-top:3px}
+  .steps{counter-reset:step}
+  .step{background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+        padding:14px 17px;margin:11px 0}
+  .step .h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+           flex-wrap:wrap;margin-bottom:5px}
+  .step .n{font-weight:650}
+  .step ul{margin:9px 0 0;padding-left:19px}
+  .step li{margin:3px 0}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+  .toc a{background:var(--panel);border:1px solid var(--line);border-radius:7px;
+         padding:5px 11px;font-size:12.5px;text-decoration:none;color:var(--fg)}
+  .toc a:hover{border-color:var(--accent)}
+  footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);
+         color:var(--muted);font-size:12px}
+  @media print{
+    body{background:#fff;color:#000}
+    .card,.step,pre{border-color:#ccc;background:#fff}
+    h2{page-break-after:avoid} figure,.card,.step{page-break-inside:avoid}
+    .toc{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>{{ a.display_name }}</h1>
+<p class="sub">{{ t.subtitle }} · {{ generated_at }} · RETRACK Studio {{ version }}</p>
+
+<div class="hero">
+  <div class="stat"><div class="k">{{ t.tempo }}</div><div class="v">{{ '%.2f'|format(a.bpm) }}</div><div class="n">BPM · {{ rhythm_confidence }}</div></div>
+  <div class="stat"><div class="k">{{ t.key }}</div><div class="v">{{ a.key_name }}</div><div class="n">Camelot {{ a.camelot }}{% if tonal %} · {{ tonal.open_key }}{% endif %}</div></div>
+  {% if rhythm %}<div class="stat"><div class="k">{{ t.meter }}</div><div class="v">{{ rhythm.time_signature }}</div><div class="n">{{ rhythm.bar_count }} {{ t.bars }}</div></div>{% endif %}
+  <div class="stat"><div class="k">{{ t.duration }}</div><div class="v">{{ duration_text }}</div><div class="n">{{ a.sample_rate }} Hz · {{ a.channels }}ch</div></div>
+  {% if loudness %}<div class="stat"><div class="k">{{ t.loudness }}</div><div class="v">{{ '%.1f'|format(loudness.integrated_lufs) }}</div><div class="n">LUFS · LRA {{ '%.1f'|format(loudness.loudness_range_lu) }}</div></div>{% endif %}
+  {% if drums %}<div class="stat"><div class="k">{{ t.groove }}</div><div class="v" style="font-size:15px">{{ drums.groove_name }}</div><div class="n">{{ drums.hits|length }} {{ t.hits }}</div></div>{% endif %}
+  {% if a.genre %}<div class="stat"><div class="k">{{ t.genre }}</div><div class="v" style="font-size:15px">{{ a.genre[0][0] }}</div><div class="n">{{ '%.0f'|format(a.genre[0][1]*100) }}% {{ t.match }}</div></div>{% endif %}
+  {% if originality %}<div class="stat"><div class="k">{{ t.originality }}</div><div class="v">{{ '%.0f'|format(originality.originality_score*100) }}%</div><div class="n">{{ t.vs_library }} {{ originality.library_size }}</div></div>{% endif %}
+</div>
+
+<div class="toc">
+  <a href="#overview">{{ t.overview }}</a>
+  <a href="#arrangement">{{ t.arrangement }}</a>
+  <a href="#harmony">{{ t.harmony }}</a>
+  <a href="#rhythm">{{ t.rhythm }}</a>
+  <a href="#sound">{{ t.sound_design }}</a>
+  <a href="#mix">{{ t.mix }}</a>
+  {% if lyrics and not lyrics.is_instrumental %}<a href="#lyrics">{{ t.lyrics }}</a>{% endif %}
+  {% if score_text %}<a href="#score">{{ t.score }}</a>{% endif %}
+  {% if originality %}<a href="#authorship">{{ t.authorship }}</a>{% endif %}
+  {% if recipe %}<a href="#recipe">{{ t.how_to_build }}</a>{% endif %}
+  {% if advice %}<a href="#advice">{{ t.advice }}</a>{% endif %}
+  <a href="#method">{{ t.method }}</a>
+</div>
+
+{% if a.warnings %}
+<div class="disclaimer">
+  <strong>{{ t.warnings }}</strong>
+  <ul style="margin:8px 0 0;padding-left:20px">
+    {% for w in a.warnings %}<li>{{ w }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- ================= OVERVIEW ================= -->
+<h2 id="overview">{{ t.overview }}</h2>
+{% if charts.arrangement %}
+<figure><img src="{{ charts.arrangement }}" alt="{{ t.arrangement }}">
+<figcaption>{{ t.fig_arrangement }}</figcaption></figure>
+{% endif %}
+
+<div class="grid g2">
+  <div class="card">
+    <h3>{{ t.identity }}</h3>
+    <table>
+      <tr><td class="muted">{{ t.file }}</td><td class="mono small">{{ a.source_path }}</td></tr>
+      {% if a.metadata.get('codec') %}<tr><td class="muted">{{ t.codec }}</td><td>{{ a.metadata.codec }}</td></tr>{% endif %}
+      {% if mix and mix.codec_guess %}<tr><td class="muted">{{ t.source_quality }}</td><td><span class="pill warn">{{ mix.codec_guess }}</span></td></tr>{% endif %}
+      {% if a.mood %}<tr><td class="muted">{{ t.mood }}</td><td>{{ a.mood|join(', ') }}</td></tr>{% endif %}
+      <tr><td class="muted">{{ t.energy }}</td><td>{{ '%.0f'|format(a.energy_level*100) }}%</td></tr>
+      {% if a.genre %}<tr><td class="muted">{{ t.genre }}</td><td>{% for g in a.genre[:4] %}{{ g[0] }} ({{ '%.0f'|format(g[1]*100) }}%){% if not loop.last %} · {% endif %}{% endfor %}</td></tr>{% endif %}
+    </table>
+  </div>
+  <div class="card">
+    <h3>{{ t.layers }}</h3>
+    {% if stems %}
+    <table>
+      <thead><tr><th>{{ t.stem }}</th><th>{{ t.share }}</th><th>LUFS</th><th>{{ t.range }}</th><th>{{ t.width }}</th></tr></thead>
+      <tbody>
+      {% for name, s in stems.items() %}
+        <tr><td>{{ name }}</td>
+            <td>{{ '%.0f'|format(s.energy_share*100) }}%</td>
+            <td>{{ '%.1f'|format(s.loudness_lufs) }}</td>
+            <td class="small">{{ '%.0f'|format(s.freq_low) }}–{{ '%.0f'|format(s.freq_high) }} Hz</td>
+            <td>{{ '%.2f'|format(s.stereo_width) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted small">{{ t.stem_note }} <span class="mono">{{ backends.get('separation','—') }}</span></p>
+    {% else %}<p class="muted">{{ t.no_stems }}</p>{% endif %}
+  </div>
+</div>
+
+{% if charts.piano_roll %}
+<figure><img src="{{ charts.piano_roll }}" alt="piano roll">
+<figcaption>{{ t.fig_piano_roll }}</figcaption></figure>
+{% endif %}
+
+<!-- ================= ARRANGEMENT ================= -->
+<h2 id="arrangement">{{ t.arrangement }}</h2>
+{% if structure %}
+<p><strong>{{ t.form }}:</strong> {{ structure.form }}</p>
+<div class="card scroll">
+<table>
+  <thead><tr><th>#</th><th>{{ t.section }}</th><th>{{ t.bars }}</th><th>{{ t.start }}</th><th>{{ t.length }}</th><th>{{ t.energy }}</th><th>{{ t.repeat_of }}</th><th>{{ t.active }}</th></tr></thead>
+  <tbody>
+  {% for s in structure.segments %}
+    <tr>
+      <td class="muted">{{ loop.index }}</td>
+      <td><strong>{{ s.label }}</strong></td>
+      <td>{{ s.start_bar }}{% if s.bar_length %}–{{ s.start_bar + s.bar_length - 1 }}{% endif %}</td>
+      <td class="mono small">{{ fmt_time(s.start) }}</td>
+      <td>{{ s.bar_length }} {{ t.bars }}</td>
+      <td><span class="conftrack"><span class="conf" style="width:{{ (s.energy*64)|round|int }}px"></span></span> {{ '%.0f'|format(s.energy*100) }}%</td>
+      <td class="mono">{{ s.cluster }}</td>
+      <td class="small muted">{{ s.active_stems|join(', ') or '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="grid g3">
+  <div class="card"><h3>{{ t.mix_in }}</h3><p class="mono">{% for x in structure.mix_in_points[:6] %}{{ fmt_time(x) }}{% if not loop.last %} · {% endif %}{% endfor %}</p></div>
+  <div class="card"><h3>{{ t.mix_out }}</h3><p class="mono">{% for x in structure.mix_out_points[:6] %}{{ fmt_time(x) }}{% if not loop.last %} · {% endif %}{% endfor %}</p></div>
+  {% if structure.main_drop_time %}<div class="card"><h3>{{ t.main_drop }}</h3><p class="mono" style="font-size:19px;color:var(--bad)">{{ fmt_time(structure.main_drop_time) }}</p></div>{% endif %}
+</div>
+{% if charts.energy_loudness %}
+<figure><img src="{{ charts.energy_loudness }}" alt="energy"><figcaption>{{ t.fig_energy }}</figcaption></figure>
+{% endif %}
+{% else %}<p class="muted">{{ t.no_structure }}</p>{% endif %}
+
+<!-- ================= HARMONY ================= -->
+<h2 id="harmony">{{ t.harmony }}</h2>
+{% if tonal %}
+<div class="grid g2">
+  <div>
+    <div class="card">
+      <table>
+        <tr><td class="muted">{{ t.key }}</td><td><strong>{{ tonal.key_name }}</strong> · {{ tonal.mode_name }}</td></tr>
+        <tr><td class="muted">Camelot / Open Key</td><td>{{ tonal.camelot }} / {{ tonal.open_key }}</td></tr>
+        <tr><td class="muted">{{ t.compatible }}</td><td>{{ tonal.compatible_camelot()[1:]|join(' · ') }}</td></tr>
+        <tr><td class="muted">{{ t.tuning }}</td><td>{{ '%.1f'|format(tonal.tuning_hz) }} Hz ({{ '%+.0f'|format(tonal.tuning_cents_offset) }} cents)</td></tr>
+        <tr><td class="muted">{{ t.scale_fit }}</td><td>{{ '%.0f'|format(tonal.scale_conformity*100) }}%</td></tr>
+        <tr><td class="muted">{{ t.confidence }}</td><td>{{ tonal.key.confidence_label }} ({{ '%.2f'|format(tonal.key.confidence) }})</td></tr>
+      </table>
+    </div>
+    {% if tonal.chords %}
+    <div class="card">
+      <h3>{{ t.progression }}</h3>
+      <p class="mono" style="font-size:16px">{{ tonal.chord_progression_labels(8)|join('  ·  ') }}</p>
+      <p class="mono muted">{{ tonal.roman_numerals()[:8]|join('  ·  ') }}</p>
+    </div>
+    {% endif %}
+  </div>
+  {% if charts.key_wheel %}<figure><img src="{{ charts.key_wheel }}" alt="key wheel"><figcaption>{{ t.fig_key }}</figcaption></figure>{% endif %}
+</div>
+{% if chord_chart %}<h3>{{ t.chord_chart }}</h3><pre>{{ chord_chart }}</pre>{% endif %}
+{% else %}<p class="muted">{{ t.no_tonal }}</p>{% endif %}
+
+<!-- ================= RHYTHM ================= -->
+<h2 id="rhythm">{{ t.rhythm }}</h2>
+{% if rhythm %}
+<div class="grid g3">
+  <div class="stat"><div class="k">{{ t.tempo }}</div><div class="v">{{ '%.2f'|format(rhythm.bpm.value) }}</div><div class="n">{{ rhythm.bpm.method }}</div></div>
+  <div class="stat"><div class="k">{{ t.stability }}</div><div class="v">{{ 'constant' if rhythm.is_constant_tempo else 'variable' }}</div><div class="n">{{ '%.0f'|format(rhythm.tempo_stability*100) }}%</div></div>
+  <div class="stat"><div class="k">{{ t.swing }}</div><div class="v">{{ '%.3f'|format(rhythm.swing_ratio) }}</div><div class="n">{{ '%.0f'|format((rhythm.swing_ratio-0.5)*200) }}%</div></div>
+  <div class="stat"><div class="k">{{ t.grid_dev }}</div><div class="v">{{ '%.1f'|format(rhythm.groove_deviation_ms) }}</div><div class="n">ms {{ t.off_grid }}</div></div>
+  <div class="stat"><div class="k">{{ t.onset_rate }}</div><div class="v">{{ '%.1f'|format(rhythm.onset_rate) }}</div><div class="n">/s</div></div>
+  <div class="stat"><div class="k">{{ t.grid_offset }}</div><div class="v">{{ '%.3f'|format(rhythm.grid_offset) }}</div><div class="n">s</div></div>
+</div>
+{% if charts.drum_pattern %}<figure><img src="{{ charts.drum_pattern }}" alt="drum pattern"><figcaption>{{ t.fig_drums }}</figcaption></figure>{% endif %}
+{% if drum_tab %}<pre>{{ drum_tab }}</pre>{% endif %}
+{% endif %}
+
+<!-- ================= SOUND DESIGN ================= -->
+<h2 id="sound">{{ t.sound_design }}</h2>
+{% if sound_design %}
+<p class="muted small">{{ t.sound_caveat }}</p>
+<div class="grid g2">
+{% for sd in sound_design %}
+  <div class="card">
+    <h3>{{ sd.stem }} — {{ sd.synthesis_type }} <span class="pill info">{{ '%.0f'|format(sd.confidence*100) }}%</span></h3>
+    <table>
+      <tr><td class="muted">{{ t.filter }}</td><td>{{ sd.filter_type }} @ {{ '%.0f'|format(sd.filter_cutoff_hz) }} Hz{% if sd.filter_envelope %} ({{ t.moving }}){% endif %}</td></tr>
+      <tr><td class="muted">{{ t.resonance }}</td><td>{{ '%.2f'|format(sd.filter_resonance) }}</td></tr>
+      <tr><td class="muted">{{ t.unison }}</td><td>{{ sd.unison_voices }} × {{ '%.0f'|format(sd.detune_cents) }} cents</td></tr>
+      <tr><td class="muted">ADSR</td><td class="mono small">{{ '%.0f'|format(sd.attack*1000) }} / {{ '%.0f'|format(sd.decay*1000) }} ms · {{ '%.2f'|format(sd.sustain) }} · {{ '%.0f'|format(sd.release*1000) }} ms</td></tr>
+    </table>
+    <pre>{{ sd.recipe }}</pre>
+  </div>
+{% endfor %}
+</div>
+{% else %}<p class="muted">{{ t.no_sound_design }}</p>{% endif %}
+
+<!-- ================= MIX ================= -->
+<h2 id="mix">{{ t.mix }}</h2>
+{% if mix %}
+<div class="grid g2">
+  {% if charts.spectrum %}<figure><img src="{{ charts.spectrum }}" alt="spectrum"><figcaption>{{ t.fig_spectrum }}</figcaption></figure>{% endif %}
+  {% if charts.band_balance %}<figure><img src="{{ charts.band_balance }}" alt="bands"><figcaption>{{ t.fig_bands }}</figcaption></figure>{% endif %}
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h3>{{ t.loudness }}</h3>
+    <table>
+      {% if loudness %}
+      <tr><td class="muted">Integrated</td><td><strong>{{ '%.1f'|format(loudness.integrated_lufs) }} LUFS</strong></td></tr>
+      <tr><td class="muted">Loudness range</td><td>{{ '%.1f'|format(loudness.loudness_range_lu) }} LU</td></tr>
+      <tr><td class="muted">True peak</td><td>{{ '%.2f'|format(loudness.true_peak_dbtp) }} dBTP {% if loudness.true_peak_dbtp > -0.1 %}<span class="pill bad">{{ t.clipping_risk }}</span>{% endif %}</td></tr>
+      <tr><td class="muted">Crest / DR</td><td>{{ '%.1f'|format(loudness.crest_db) }} dB / DR{{ '%.0f'|format(loudness.dr_value) }}</td></tr>
+      <tr><td class="muted">{{ t.verdict }}</td><td>{{ loudness.verdict }}</td></tr>
+      {% endif %}
+    </table>
+  </div>
+  <div class="card">
+    <h3>{{ t.stereo }}</h3>
+    <table>
+      <tr><td class="muted">{{ t.width }}</td><td>{{ '%.3f'|format(mix.stereo_width) }}</td></tr>
+      <tr><td class="muted">{{ t.correlation }}</td><td>{{ '%.3f'|format(mix.phase_correlation) }} {% if mix.phase_correlation < 0.2 %}<span class="pill bad">{{ t.mono_risk }}</span>{% endif %}</td></tr>
+      <tr><td class="muted">{{ t.tilt }}</td><td>{{ '%.2f'|format(mix.spectral_tilt_db_oct) }} dB/oct</td></tr>
+      <tr><td class="muted">{{ t.dc_offset }}</td><td>{{ '%.5f'|format(mix.dc_offset) }}</td></tr>
+      <tr><td class="muted">{{ t.clipped }}</td><td>{{ mix.clipping_samples }}</td></tr>
+    </table>
+  </div>
+</div>
+{% if mix.sidechain %}
+<h3>{{ t.sidechain }}</h3>
+<div class="grid g2">
+  <div class="card"><table>
+    <thead><tr><th>{{ t.source }}</th><th>{{ t.target }}</th><th>{{ t.depth }}</th><th>{{ t.release }}</th><th>{{ t.confidence }}</th></tr></thead>
+    <tbody>{% for sc in mix.sidechain %}
+      <tr><td>{{ sc.source }}</td><td>{{ sc.target }}</td>
+          <td>{{ '%.1f'|format(sc.depth_db) }} dB</td>
+          <td>{{ '%.0f'|format(sc.release_ms) }} ms</td>
+          <td>{{ '%.0f'|format(sc.confidence*100) }}%</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% if charts.sidechain %}<figure><img src="{{ charts.sidechain }}" alt="sidechain"><figcaption>{{ t.fig_sidechain }}</figcaption></figure>{% endif %}
+</div>
+{% endif %}
+{% if mix.master_chain %}
+<h3>{{ t.master_chain }}</h3>
+<div class="card">
+{% for d in mix.master_chain %}
+  <div class="insight {{ 'problem' if d.name == 'phase warning' else 'tip' }}">
+    <div class="ti">{{ loop.index }}. {{ d.name }} <span class="pill info">{{ '%.0f'|format(d.confidence*100) }}%</span></div>
+    <div class="small">{{ d.evidence }}</div>
+    {% if d.parameters %}<div class="mono small muted" style="margin-top:5px">{% for k,v in d.parameters.items() %}{{ k }}={{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+  </div>
+{% endfor %}
+</div>
+{% endif %}
+{% endif %}
+
+<!-- ================= LYRICS ================= -->
+{% if lyrics and not lyrics.is_instrumental %}
+<h2 id="lyrics">{{ t.lyrics }}</h2>
+<div class="card">
+  <p class="muted small">{{ t.lyrics_note }} <span class="mono">{{ lyrics.model }}</span> ·
+     {{ t.language }}: {{ lyrics.language }} ({{ '%.0f'|format(lyrics.language_confidence*100) }}%) ·
+     {{ lyrics.word_count }} {{ t.words }}</p>
+  {% if lyrics.hook_candidates %}
+  <p><strong>{{ t.hook }}:</strong> {% for h in lyrics.hook_candidates[:3] %}“{{ h }}”{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% endif %}
+  <div class="lyrics">
+  {% for line in lyrics.lines %}
+    <div class="lyric-line"><span class="ts">{{ fmt_time(line.start) }}</span><span>{{ line.text }}</span></div>
+  {% endfor %}
+  </div>
+</div>
+{% elif lyrics %}
+<h2 id="lyrics">{{ t.lyrics }}</h2>
+<p class="muted">{{ t.instrumental }}</p>
+{% endif %}
+
+<!-- ================= SCORE ================= -->
+{% if score_text %}
+<h2 id="score">{{ t.score }}</h2>
+{% if score_file %}<p class="small">{{ t.score_file }}: <span class="mono">{{ score_file }}</span></p>{% endif %}
+<pre>{{ score_text }}</pre>
+{% endif %}
+
+<!-- ================= AUTHORSHIP ================= -->
+{% if originality %}
+<h2 id="authorship">{{ t.authorship }}</h2>
+<div class="disclaimer">
+  <strong>{{ t.legal_heading }}</strong><br>
+  {{ t.legal_body }}
+</div>
+<div class="hero">
+  <div class="stat"><div class="k">{{ t.originality }}</div><div class="v">{{ '%.1f'|format(originality.originality_score*100) }}%</div><div class="n">{{ t.vs_library }} {{ originality.library_size }}</div></div>
+  <div class="stat"><div class="k">{{ t.derived }}</div><div class="v">{{ '%.1f'|format(originality.derived_score*100) }}%</div><div class="n">{{ originality.verdict }}</div></div>
+  <div class="stat"><div class="k">{{ t.acoustic_cov }}</div><div class="v">{{ '%.0f'|format(originality.acoustic_coverage*100) }}%</div><div class="n">{{ '%.0f'|format(originality.matched_duration_s) }} s</div></div>
+  <div class="stat"><div class="k">{{ t.internal_rep }}</div><div class="v">{{ '%.0f'|format(originality.internal_repetition*100) }}%</div><div class="n">{{ t.self_similar }}</div></div>
+</div>
+{% if charts.originality %}<figure><img src="{{ charts.originality }}" alt="originality"><figcaption>{{ t.fig_originality }}</figcaption></figure>{% endif %}
+{% if originality.findings %}
+<h3>{{ t.findings }}</h3>
+{% for f in originality.findings[:20] %}
+  <div class="insight {{ 'problem' if f.severity in ('critical','high') else ('warning' if f.severity=='medium' else 'tip') }}">
+    <div class="ti">
+      <span class="pill {{ 'bad' if f.severity in ('critical','high') else ('warn' if f.severity=='medium' else 'info') }}">{{ f.severity }}</span>
+      {{ f.kind }} · {{ '%.0f'|format(f.score*100) }}% — {{ f.reference_name }}
+    </div>
+    <div class="small">{{ f.description }}</div>
+    {% if f.evidence %}<div class="mono small muted" style="margin-top:5px">{{ f.evidence|join(' · ') }}</div>{% endif %}
+  </div>
+{% endfor %}
+{% else %}<p class="muted">{{ t.no_findings }}</p>{% endif %}
+<p class="muted small">{{ originality.statistics().scope_note }}</p>
+{% endif %}
+
+<!-- ================= RECIPE ================= -->
+{% if recipe %}
+<h2 id="recipe">{{ t.how_to_build }}</h2>
+<p class="sub">{{ recipe.summary }}</p>
+<div class="steps">
+{% for s in recipe.steps %}
+  <div class="step">
+    <div class="h">
+      <span class="n">{{ s.index }}. {{ s.title }}</span>
+      <span>
+        <span class="pill info">{{ s.category }}</span>
+        <span class="pill">{{ s.difficulty }}</span>
+        <span class="pill">~{{ s.estimated_minutes }} min</span>
+        {% if s.bar_count > 1 %}<span class="pill">{{ t.bars }} {{ s.start_bar }}–{{ s.end_bar }}</span>{% endif %}
+      </span>
+    </div>
+    <div>{{ s.explanation }}</div>
+    {% if s.instructions %}<ul>{% for i in s.instructions %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
+    {% if s.concepts %}<div class="muted small" style="margin-top:8px">{{ t.concepts }}: {{ s.concepts|join(' · ') }}</div>{% endif %}
+  </div>
+{% endfor %}
+</div>
+{% endif %}
+
+<!-- ================= ADVICE ================= -->
+{% if advice %}
+<h2 id="advice">{{ t.advice }}</h2>
+{% if advice.prose %}<div class="card">{% for p in advice.prose.split('\n\n') %}<p>{{ p }}</p>{% endfor %}
+<p class="muted small">{{ t.generated_by }} <span class="mono">{{ advice.method }}</span></p></div>{% endif %}
+{% for category, items in advice.by_category().items() %}
+<h3>{{ category }}</h3>
+{% for i in items %}
+  <div class="insight {{ i.severity }}">
+    <div class="ti">{{ i.title }}
+      <span class="conftrack"><span class="conf" style="width:{{ (i.confidence*64)|round|int }}px"></span></span></div>
+    <div>{{ i.observation }}</div>
+    {% if i.why %}<div class="why">{{ i.why }}</div>{% endif %}
+    {% if i.action %}<div class="act">{% for line in i.action.split('\n') %}{{ line }}<br>{% endfor %}</div>{% endif %}
+  </div>
+{% endfor %}
+{% endfor %}
+{% endif %}
+
+<!-- ================= METHOD ================= -->
+<h2 id="method">{{ t.method }}</h2>
+<div class="grid g2">
+  <div class="card">
+    <h3>{{ t.backends }}</h3>
+    <table>
+      {% for stage, backend in backends.items() %}
+      <tr><td class="muted">{{ stage }}</td><td class="mono small">{{ backend }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h3>{{ t.timings }}</h3>
+    <table>
+      {% for stage, seconds in timings %}
+      <tr><td class="muted">{{ stage }}</td><td class="mono small">{{ '%.2f'|format(seconds) }} s</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+<div class="disclaimer">
+  <strong>{{ t.honesty_heading }}</strong><br>{{ t.honesty_body }}
+</div>
+
+<footer>
+  {{ t.footer }} · RETRACK Studio {{ version }} · {{ generated_at }}<br>
+  <span class="mono small">{{ a.cache_key }}</span>
+</footer>
+
+</div>
+</body>
+</html>

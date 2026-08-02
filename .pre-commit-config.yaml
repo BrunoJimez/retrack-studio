@@ -1,0 +1,35 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      # Audio is heavy and often copyrighted. Keep it out of history.
+      - id: check-added-large-files
+        args: [--maxkb=2048]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.5.0
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: no-audio-files
+        name: reject committed audio
+        entry: >-
+          bash -c 'echo "Audio files must not be committed — they are heavy and
+          often copyrighted. Add a preset to examples/generate_demo_track.py
+          instead."; exit 1'
+        language: system
+        files: \.(wav|mp3|flac|aiff?|ogg|m4a|aac|wma)$
+        exclude: ^(tests/fixtures|examples/generated)/

@@ -1,0 +1,119 @@
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib60/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+
+# ---------------------------------------------------------------------------
+# RETRACK Studio runtime data
+# ---------------------------------------------------------------------------
+
+# Downloaded neural weights (hundreds of MB - never commit)
+models/
+data/models/
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+
+# Per-user workspace: analysis caches, rendered stems, exported projects
+workspace/
+!workspace/.gitkeep
+.retrack_cache/
+*.retrack-cache
+
+# Generated reports
+reports_out/
+*.report.html
+*.report.pdf
+
+# Reference fingerprint database (may contain user's private library)
+data/reference_db/*.sqlite
+data/reference_db/*.sqlite-journal
+data/reference_db/*.db
+
+# User settings (machine specific)
+settings.local.toml
+retrack.local.toml
+.env
+
+# ---------------------------------------------------------------------------
+# Audio / media - do NOT commit copyrighted material
+# ---------------------------------------------------------------------------
+*.wav
+*.mp3
+*.flac
+*.aiff
+*.aif
+*.ogg
+*.opus
+*.m4a
+*.aac
+*.wma
+*.mp4
+*.mov
+
+# The demo tracks are *generated*, not authored. Committing ~50 MB of WAV that
+# `retrack demo` reproduces byte-for-byte in seconds only bloats the history.
+examples/generated/
+
+# Exported project files
+*.als
+*.rpp
+*.dawproject
+*.flp
+!tests/fixtures/*.dawproject
+
+# ---------------------------------------------------------------------------
+# OS / editors
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json.example
+
+# Claude Code local state
+.claude/settings.local.json

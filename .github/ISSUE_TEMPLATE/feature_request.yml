@@ -1,0 +1,54 @@
+name: Ideia
+description: Sugerir uma funcionalidade ou melhoria
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Que problema isso resolve
+      description: Descreva a situação real, não a solução.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: O que você propõe
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Análise (ritmo, tonalidade, estrutura, bateria)
+        - Engenharia reversa e exportação
+        - Aprendizado (highway, aulas)
+        - Performance ao vivo
+        - Autoria e plágio
+        - Relatórios
+        - Interface
+        - Hardware / plugins
+        - Outro
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Restrições do projeto
+      description: |
+        Estas regras moldaram o programa inteiro e não são negociáveis.
+      options:
+        - label: Não exige API paga nem serviço de nuvem obrigatório
+          required: true
+        - label: Se depende de um modelo, ele tem pesos abertos e roda localmente
+          required: true
+        - label: Funciona (ou degrada com elegância) numa máquina sem GPU
+          required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas

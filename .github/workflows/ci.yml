@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUNBUFFERED: "1"
+  # Qt needs a display; tests that touch the GUI run headless.
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install linters
+        run: python -m pip install --upgrade pip ruff
+
+      - name: ruff check
+        run: ruff check src tests examples tools
+
+      - name: ruff format --check
+        run: ruff format --check src tests
+        continue-on-error: true
+
+  test:
+    name: Test · ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.12"]
+        include:
+          # One extra job on the oldest supported interpreter.
+          - os: ubuntu-latest
+            python: "3.10"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: System dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg libsndfile1 libportaudio2 \
+            libegl1 libgl1 libxkbcommon-x11-0 libdbus-1-3
+
+      - name: System dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg libsndfile portaudio
+
+      - name: System dependencies (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+
+      - name: Install RETRACK
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[reports,dev]"
+
+      - name: Verify the CLI starts
+        run: |
+          python -m retrack version
+          python -m retrack doctor
+
+      - name: Generate the demo track
+        run: python examples/generate_demo_track.py
+
+      - name: Run the test suite
+        run: pytest tests/ -v --tb=short --cov=retrack --cov-report=xml --cov-report=term-missing
+
+      - name: End-to-end smoke test
+        run: |
+          python -m retrack analyze examples/generated/retrack_demo_techhouse.wav
+          python -m retrack export examples/generated/retrack_demo_techhouse.wav --formats all --out /tmp/exports || python -m retrack export examples/generated/retrack_demo_techhouse.wav --formats all --out exports
+          python -m retrack learn examples/generated/retrack_demo_techhouse.wav
+        shell: bash
+
+      - name: Upload coverage
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.11'
+        uses: codecov/codecov-action@v4
+        with:
+          files: coverage.xml
+          fail_ci_if_error: false
+
+  gui:
+    name: GUI smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg libsndfile1 libegl1 libgl1 libxkbcommon-x11-0 \
+            libdbus-1-3 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 \
+            libxcb-shape0 libxcb-xinerama0
+
+      - name: Install with the GUI extra
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[gui,reports]"
+
+      - name: Construct every panel headlessly
+        run: |
+          python examples/generate_demo_track.py
+          python - <<'PY'
+          import sys
+          from PySide6.QtWidgets import QApplication
+          app = QApplication(sys.argv)
+          from retrack.ui.main_window import MainWindow
+          window = MainWindow()
+          window.resize(1400, 900)
+          assert window.tabs.count() == 10, window.tabs.count()
+          for index in range(window.tabs.count()):
+              window.tabs.setCurrentIndex(index)
+              app.processEvents()
+              assert not window.grab().isNull(), f"tab {index} failed to render"
+          print(f"OK: {window.tabs.count()} panels constructed and rendered")
+          PY
+
+  package:
+    name: Build the package
+    runs-on: ubuntu-latest
+    needs: [lint, test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+
+      - name: Check the artefacts
+        run: twine check dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
